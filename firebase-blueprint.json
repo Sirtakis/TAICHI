@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Tracks a practitioner's 30-day Tai Chi challenge progress and preferred style.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "selectedStyle": {
+          "type": "string",
+          "enum": ["YANG", "CHEN", "QIGONG"],
+          "description": "Preferred Tai Chi style."
+        },
+        "currentDay": {
+          "type": "integer",
+          "description": "Current active challenge day from 1 to 30."
+        },
+        "completedDays": {
+          "type": "array",
+          "description": "List of completed day numbers (1..30)."
+        },
+        "totalPracticeMinutes": {
+          "type": "integer",
+          "description": "Accumulated practice minutes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of document creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "selectedStyle",
+        "currentDay",
+        "completedDays",
+        "totalPracticeMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedLesson": {
+      "title": "SavedLesson",
+      "description": "Structured Tai Chi daily lesson or 5-minute quick routine saved under the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "style": {
+          "type": "string",
+          "enum": ["YANG", "CHEN", "QIGONG"],
+          "description": "Tai Chi style used for this lesson."
+        },
+        "dayNumber": {
+          "type": "integer",
+          "description": "Day number 1..30 for challenge lessons, or 0 for quick routines."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title and focus of the lesson."
+        },
+        "durationLabel": {
+          "type": "string",
+          "description": "Estimated duration label, e.g. ca. 10-15 Minuten."
+        },
+        "warmupText": {
+          "type": "string",
+          "description": "Warm-up exercises (2 minutes)."
+        },
+        "mainFormText": {
+          "type": "string",
+          "description": "Step-by-step main form instructions including breathing."
+        },
+        "closingText": {
+          "type": "string",
+          "description": "Standing meditation and Qi gathering closing."
+        },
+        "dailyTip": {
+          "type": "string",
+          "description": "Mindfulness or posture tip for daily life."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the lesson has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "style",
+        "dayNumber",
+        "title",
+        "durationLabel",
+        "warmupText",
+        "mainFormText",
+        "closingText",
+        "dailyTip",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Stores each user's 30-day Tai Chi challenge progress and selected style."
+    },
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": {
+        "$ref": "#/entities/SavedLesson"
+      },
+      "description": "Stores generated daily Tai Chi lessons and 5-minute quick routines per user."
+    }
+  }
+}

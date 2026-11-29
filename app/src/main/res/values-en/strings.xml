@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Tai Chi 30</string>
+    <string name="nav_menu">Menu</string>
+    <string name="nav_challenge">Dashboard</string>
+    <string name="nav_master">Master</string>
+    <string name="nav_glossary">Glossary</string>
+    <string name="nav_journal">Journal</string>
+    <string name="action_done">Done</string>
+    <string name="action_slower">Slower</string>
+    <string name="action_menu">Menu</string>
+    <string name="reminder_channel_name">Daily Tai Chi Reminder</string>
+    <string name="reminder_channel_description">Gently reminds you each day at your chosen time for your Tai Chi session.</string>
+</resources>

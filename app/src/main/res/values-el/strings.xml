@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Tai Chi 30</string>
+    <string name="nav_menu">Μενού</string>
+    <string name="nav_challenge">Πίνακας</string>
+    <string name="nav_master">Δάσκαλος</string>
+    <string name="nav_glossary">Γλωσσάρι</string>
+    <string name="nav_journal">Ημερολόγιο</string>
+    <string name="action_done">Έτοιμο</string>
+    <string name="action_slower">Πιο αργά</string>
+    <string name="action_menu">Μενού</string>
+    <string name="reminder_channel_name">Καθημερινή υπενθύμιση Tai Chi</string>
+    <string name="reminder_channel_description">Σας υπενθυμίζει απαλά κάθε μέρα την επιλεγμένη ώρα την εξάσκησή σας στο Tai Chi.</string>
+</resources>

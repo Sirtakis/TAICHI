@@ -1,0 +1,169 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidStyle(style) {
+      return style in ['YANG', 'CHEN', 'QIGONG'];
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidStyle(data.selectedStyle) &&
+             data.currentDay is int &&
+             data.currentDay >= 1 &&
+             data.currentDay <= 30 &&
+             data.completedDays is list &&
+             data.completedDays.size() <= 30 &&
+             (data.completedDays.size() == 0 || (data.completedDays[0] is int && data.completedDays[0] >= 1 && data.completedDays[0] <= 30)) &&
+             data.totalPracticeMinutes is int &&
+             data.totalPracticeMinutes >= 0 &&
+             data.totalPracticeMinutes <= 100000;
+    }
+
+    function isValidLesson(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidStyle(data.style) &&
+             data.dayNumber is int &&
+             data.dayNumber >= 0 &&
+             data.dayNumber <= 30 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 160 &&
+             data.durationLabel is string &&
+             data.durationLabel.size() >= 1 &&
+             data.durationLabel.size() <= 60 &&
+             data.warmupText is string &&
+             data.warmupText.size() >= 1 &&
+             data.warmupText.size() <= 3000 &&
+             data.mainFormText is string &&
+             data.mainFormText.size() >= 1 &&
+             data.mainFormText.size() <= 6000 &&
+             data.closingText is string &&
+             data.closingText.size() >= 1 &&
+             data.closingText.size() <= 3000 &&
+             data.dailyTip is string &&
+             data.dailyTip.size() >= 1 &&
+             data.dailyTip.size() <= 1000 &&
+             data.completed is bool;
+    }
+
+    function isStyleChangeAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['selectedStyle', 'updatedAt']);
+    }
+
+    function isProgressUpdateAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['currentDay', 'completedDays', 'totalPracticeMinutes', 'updatedAt']);
+    }
+
+    function isFullProgressSyncAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['selectedStyle', 'currentDay', 'completedDays', 'totalPracticeMinutes', 'updatedAt']);
+    }
+
+    function isLessonCompletionAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']);
+    }
+
+    function isLessonContentUpdateAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'style',
+        'dayNumber',
+        'title',
+        'durationLabel',
+        'warmupText',
+        'mainFormText',
+        'closingText',
+        'dailyTip',
+        'completed',
+        'updatedAt'
+      ]);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'selectedStyle', 'currentDay', 'completedDays', 'totalPracticeMinutes', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'selectedStyle', 'currentDay', 'completedDays', 'totalPracticeMinutes', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserProgress(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProgress(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (isStyleChangeAction() || isProgressUpdateAction() || isFullProgressSyncAction());
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /lessons/{lessonId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(lessonId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(lessonId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'style', 'dayNumber', 'title', 'durationLabel',
+                           'warmupText', 'mainFormText', 'closingText', 'dailyTip',
+                           'completed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'style', 'dayNumber', 'title', 'durationLabel',
+                           'warmupText', 'mainFormText', 'closingText', 'dailyTip',
+                           'completed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidLesson(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(lessonId) &&
+                         isValidLesson(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         (isLessonCompletionAction() || isLessonContentUpdateAction());
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(lessonId);
+      }
+    }
+  }
+}

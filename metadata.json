@@ -1,0 +1,6 @@
+{
+  "name": "Tai Chi 30",
+  "description": "Interaktive 30-Tage-Tai-Chi-Übungs-App mit einem geduldigen KI-Tai-Chi-Meister, geführten Tageslektionen, Stilwahl, 5-Minuten-Routinen und Glossar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
